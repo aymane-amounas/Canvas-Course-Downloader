@@ -238,4 +238,4 @@ This is an independent project. It's not affiliated with, endorsed by, or sponso
 
 ---
 
-<sub>Built by [lethebyte](https://github.com/aymane-amounas)</sub>
+<sub>Built by [Aymane](https://github.com/aymane-amounas)</sub>
