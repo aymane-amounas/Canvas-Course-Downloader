@@ -56,6 +56,20 @@ def test_retry_on_429_then_success(monkeypatch):
     assert c.json(f"{c.api}/courses/1") == {"ok": True}
 
 
+def test_retry_after_is_capped(monkeypatch):
+    delays = []
+    monkeypatch.setattr(client_mod.time, "sleep", delays.append)
+    c = make_client()
+    responses = iter([
+        FakeResponse(status_code=503, headers={"Retry-After": "300"}),
+        FakeResponse(status_code=200, json_data={"ok": True}),
+    ])
+    c.session.request = lambda *a, **k: next(responses)
+
+    assert c.json(f"{c.api}/courses/1") == {"ok": True}
+    assert delays == [30]
+
+
 def test_json_raises_on_invalid_body():
     c = make_client()
     c.session.request = lambda *a, **k: FakeResponse(json_data=ValueError("bad json"))

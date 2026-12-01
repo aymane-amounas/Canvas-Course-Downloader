@@ -14,6 +14,7 @@ import requests
 from .utils import CanvasError
 
 LOG = logging.getLogger("canvas_downloader")
+MAX_RETRY_DELAY = 30
 
 
 def host_is_public(host: str) -> bool:
@@ -65,7 +66,9 @@ class CanvasClient:
                 retryable = response.status_code == 429 or 500 <= response.status_code < 600
                 if retryable and attempt < self.retries:
                     header = response.headers.get("Retry-After", "")
-                    delay = float(header) if header.isdigit() else min(2 ** attempt, 30)
+                    delay = min(float(header), MAX_RETRY_DELAY) if header.isdigit() else min(
+                        2 ** attempt, MAX_RETRY_DELAY
+                    )
                     LOG.warning(
                         "Canvas returned HTTP %s; retrying in %ss",
                         response.status_code, delay,

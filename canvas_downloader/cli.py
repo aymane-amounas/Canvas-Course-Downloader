@@ -167,6 +167,9 @@ def main(argv: list[str] | None = None) -> int:
                     "\n".join(manager.errors) + "\n", encoding="utf-8"
                 )
         return 1 if manager.stats["failed"] or manager.errors else 0
+    except KeyboardInterrupt:
+        print("\nInterrupted.", file=sys.stderr)
+        return 130
     except (CanvasError, requests.RequestException, OSError, ValueError) as exc:
         print(f"Fatal error: {exc}", file=sys.stderr)
         return 1

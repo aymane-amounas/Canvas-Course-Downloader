@@ -115,6 +115,9 @@ canvas-downloader --help
 canvas-downloader --version
 ```
 
+Transient HTTP errors honor `Retry-After` up to 30 seconds per attempt. Pressing
+Ctrl-C stops the downloader with an `Interrupted.` message.
+
 If you didn't install the console command, you can run the module directly:
 
 ```bash
