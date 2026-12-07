@@ -214,7 +214,7 @@ pytest
 ruff check .
 ```
 
-There are 32 tests covering filename and path safety, the Canvas client (host pinning, pagination, retries, off-host token isolation, SSRF guards), download integrity and size limits, and HTML extraction. They run against local fixtures, so you don't need a live Canvas account or any network access to work on this.
+There are 34 tests covering filename and path safety, the Canvas client (host pinning, pagination, retries, off-host token isolation, SSRF guards), download integrity and size limits, and HTML extraction. They run against local fixtures, so you don't need a live Canvas account or any network access to work on this.
 
 GitHub Actions runs `ruff` and the full suite on every push and pull request, against Python 3.10 through 3.13 ([tests.yml](.github/workflows/tests.yml)).
 
@@ -238,4 +238,4 @@ This is an independent project. It's not affiliated with, endorsed by, or sponso
 
 ---
 
-<sub>Built by [Aymane](https://github.com/aymane-amounas)</sub>
+<sub>Built by [lethebyte](https://github.com/aymane-amounas)</sub>
