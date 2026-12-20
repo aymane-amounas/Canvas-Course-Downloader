@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## 2.0.0 (not yet released)
+## 2.0.0, 2026-12-20
 
 A different tool behind the same name. It no longer downloads from Canvas. It organizes the offline course exports you download yourself.
 
