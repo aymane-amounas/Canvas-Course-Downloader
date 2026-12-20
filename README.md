@@ -1,80 +1,104 @@
 # Canvas Course Downloader
 
-A command line tool that saves your Canvas courses to folders on your computer.
+Keeps the courses you export from Canvas in one tidy folder, ready to read offline.
 
-All my course material lives on Canvas and I wanted a copy I could keep and read offline. The tool only reaches what your own account can already open. It isn't a full Canvas backup.
+You export a course in Canvas. This tool checks the file, unpacks it beside your other courses and opens it. It does not sign in to Canvas, and it needs no password, key or token.
+
+**[Step-by-step guide with pictures](docs/QUICKSTART.md)**
+
+## Check this first
+
+Open a course in Canvas and click **Modules**. You need a button called **Export Course Content**.
+
+Schools choose whether to offer it, and many do not. If the button is missing, this tool cannot help with that course: it cannot make Canvas produce an export.
+
+## What it does not do
+
+- It does not list your courses or download anything from Canvas.
+- It is not a full backup. An export is a snapshot of what you could open that day.
+- Canvas leaves out locked content, and concluded courses cannot be exported this way. Some links still need the internet. Assignments cannot be submitted offline. See [Instructure's guide](https://community.instructure.com/en/en/kb/articles/661316-how-do-i-view-course-content-offline-as-an-html-file-as-a-student).
+- It does not read instructor course backups (`.imscc`), ePub files or downloads from the Files page.
+
+## Requirements
+
+Windows, macOS or Linux, [Git](https://git-scm.com/downloads), and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs a suitable Python for you.
 
 ## Install
 
-You need Python 3.10 or newer and a Canvas access token.
+Open Terminal on a Mac or Linux, or PowerShell on Windows, and run:
 
 ```bash
-git clone https://github.com/aymane-amounas/Canvas-Course-Downloader.git
-cd Canvas-Course-Downloader
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
+uv tool install git+https://github.com/aymane-amounas/Canvas-Course-Downloader
 ```
 
-On Windows, activate with `.venv\Scripts\Activate.ps1`. If you only want the dependencies, run `pip install -r requirements.txt`.
+If `canvas-downloader` is then not found, run `uv tool update-shell` and open a new terminal.
 
-## Set your token
+`pipx install` with the same address also works, if you have Python 3.10 or newer. Upgrade with `uv tool upgrade canvas-course-downloader`. Remove with `uv tool uninstall canvas-course-downloader`; your courses stay where they are.
 
-In Canvas, go to Account, Settings, New Access Token. The wording differs between schools. Then set two variables:
+## Where is the export?
+
+After you click Export Course Content, your browser saves a ZIP in your Downloads folder, named after the course with a date. Some browsers, such as Safari, unzip it into a folder; both work. This is the student offline export. It is not the `.imscc` course backup that instructors make.
+
+## Use
 
 ```bash
-export CANVAS_BASE_URL="https://your-school.instructure.com"
-export CANVAS_API_TOKEN="your-token"
+canvas-downloader
 ```
 
-PowerShell uses `$env:CANVAS_BASE_URL = "..."`. If you leave the token unset, the tool asks for it and hides what you type.
+The first run asks where to keep your courses. Press Enter for `~/Downloads/Canvas Course Downloader/` (`~` is your home folder). It then lists the exports it finds in your Downloads folder: type a number, or drag a file into the window.
 
-Treat the token like a password. Don't commit it or share it, and revoke it in Canvas if it leaks.
-
-## Use it
-
-```bash
-canvas-downloader                                   # pick courses from a list
-canvas-downloader --all                             # every active course
-canvas-downloader --course 123456 --course 67890    # specific courses
-canvas-downloader --all --output ~/University       # choose the folder
-canvas-downloader --all --dry-run                   # show what would be written
-canvas-downloader --all --include-discussions       # also save discussions
-canvas-downloader --all --max-file-size 500         # skip files over 500 MB
-canvas-downloader --all --timeout 60 --retries 8
-```
-
-`--base-url` overrides the variable, `--help` lists everything, and `python -m canvas_downloader` works if you didn't install the command.
-
-## What gets saved
-
-Each course becomes a folder, with one folder per module.
-
-| From Canvas | What you get |
+| Command | What it does |
 |---|---|
-| Modules and pages | Files in their module folder, pages as readable text |
-| Course files and embedded links | Downloaded, including files linked inside pages and assignments |
-| Syllabus, announcements, course info | Text and linked resources |
-| Assignments | Instructions, due date, points, rubric summary |
-| Quizzes | Quiz and question metadata, when the API exposes it |
-| Discussions | Only with `--include-discussions` |
-| Video players | The link only. Protected streams are not downloaded |
+| `canvas-downloader` | Guided import |
+| `canvas-downloader import PATH` | Import one export: the ZIP, or the folder if your browser already unzipped it |
+| `canvas-downloader open` | Open the folder that holds your courses |
+| `canvas-downloader folder` | Show that folder; add a path to change it |
+| `canvas-downloader --version` | Version |
 
-Files that belong to no module go to `_unorganized_files`. The course metadata files contain JSON with a `.txt` extension, so they open anywhere.
+## Where files are saved
 
-It won't get Kaltura, Panopto, Canvas Studio or YouTube video, locked or unpublished content, or anything your account can't open. Failures are listed in `errors.txt` and `report.json`, and the rest of the run continues.
+```
+Canvas Course Downloader/
+├── Introduction to Computer Science/
+│   ├── 2026-12-20 14.05/     open index.html
+│   └── 2027-01-15 09.30/     a later export, beside the old one
+└── Mathematics 101/
+```
 
-## Running it again
+Nothing is overwritten. Export again to get new material; importing the same file twice changes nothing. Courses that share a title get separate folders. Changing the folder does not move earlier courses.
 
-`manifest.json` records each file's path, size and SHA-256 hash. On the next run, files that still match are skipped. Downloads go to a `.part` file and are renamed only when complete. There's no partial resume, so an interrupted file starts again.
+To change it later, run `canvas-downloader folder /path/to/new/place`. To find your courses, run `canvas-downloader open`.
 
-## Privacy
+## Compatibility
 
-Everything stays on your machine. Nothing is sent anywhere except your Canvas host, over HTTPS. The token is never written to disk or logs and is never attached to downloads from other hosts. Links that resolve to a private or loopback address are refused.
+| System | Status |
+|---|---|
+| macOS (Apple silicon), Python 3.14 | Tests, clean `uv` install and full workflow passed, on disks that do and do not ignore capitals |
+| macOS, Python 3.10 | Tests passed |
+| Linux (arm64 container), Python 3.10 and 3.13 | Tests, clean `uv` install and command line workflow passed. No desktop, so opening files and browsers is untested |
+| Windows | Not tested. The code handles its file name rules, but none of it has run there |
+| Intel Macs, x86_64 Linux | Not tested |
 
-Discussions are off by default because they contain other students' names and posts. The output is ordinary files, so anyone who can read your disk or backups can read them. Deleting the output folder removes everything.
+No system has been tested with an export from a real Canvas course.
 
-Use it only for courses you're allowed to access, and follow your school's rules on copyright and data.
+## Troubleshooting
+
+| You see | Do this |
+|---|---|
+| No Export Course Content button | Your school or instructor has not enabled it, or the course has ended |
+| "course backup for instructors" or "ePub" | Use the button on the Modules page |
+| "damaged or the download did not finish" | Download the export again |
+| "is not an export" | Choose the ZIP or the unzipped folder, not a file inside it |
+| "missing or incomplete" after import | Export and download again |
+| "could not be saved on this computer" | Those file names are not allowed here; open them from the ZIP or Canvas |
+| Your export is not listed | Drag it into the window |
+| `canvas-downloader: command not found` | Run `uv tool update-shell`, then open a new terminal |
+
+## Privacy and safety
+
+The tool makes no network connections and sends nothing anywhere. It remembers one setting: your folder.
+
+Opening a course runs the code Canvas put inside the export, so only import files you downloaded from your own Canvas. Keep your courses to yourself: Canvas's export page says you may not share their content without your institution's written permission.
 
 ## Development
 
@@ -84,9 +108,9 @@ pytest
 ruff check .
 ```
 
-34 tests run against local fixtures, with no Canvas account or network needed. GitHub Actions runs them on Python 3.10 to 3.13.
+Tests use invented exports laid out as Canvas's [export code](https://github.com/instructure/canvas-lms/blob/master/lib/cc/exporter/web_zip/zip_package.rb) writes them. They are not real course exports.
 
-For a pull request, open an issue first, add a test for behaviour changes, and never attach tokens or course material.
+See the [changelog](CHANGELOG.md) for what changed from 1.0.0.
 
 ## License
 

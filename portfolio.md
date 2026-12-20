@@ -1,6 +1,6 @@
 ---
 title: Canvas Course Downloader
-description: A Python CLI that pulls your Canvas course materials down for offline study.
+description: Keeps Canvas offline course exports in one tidy folder, with no login.
 date: 2026-11-16
 featured: false
 tags:
@@ -8,12 +8,8 @@ tags:
   - CLI
 ---
 
-A Python CLI that pulls your Canvas course materials down for offline study, because I did not love that all my course material lived only in Canvas.
+A small Python tool for offline study. You export a course from Canvas's Modules page, and it checks the file, unpacks it into one folder per course and opens it. No password or token.
 
-It walks a course and lays everything out in folders on disk. Each module becomes a folder with its files and exported pages. It finds files embedded in pages, assignments, the syllabus and discussions, not just the ones under Files. Assignments keep their instructions, due dates, points and rubric. Anything outside a module lands in an unorganized folder so nothing goes missing.
+It used to download courses through the Canvas API. That asked students to create access tokens, which Instructure's rules do not allow for shared apps, and it could silently lose files that had the same name. I removed it.
 
-One rule it is strict about: it only takes what your account can already open in a browser. It is a best-effort archive, not a full backup. It cannot get past course permissions, locked content or protected streaming. Discussions are off by default and opt-in, because those posts can hold other students data.
-
-The reliability bits are the part I like most: atomic downloads with .part files, retries and timeouts, API requests pinned to the Canvas host, and a manifest.json tracking every file with its size and SHA-256 hash.
-
-Where it stands: v1.0.0 and working. The closest thing I have to a finished tool. I only touch it when something breaks. MIT.
+The limit is honest and large: it only works where a school has enabled the export button. Version 2.0.0. Tested with invented exports and Canvas's own viewer, not yet with a real one. MIT.

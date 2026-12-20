@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "canvas-course-downloader"
-version = "1.0.0"
-description = "Download and organize accessible Canvas course materials."
+version = "2.0.0"
+description = "Keep Canvas offline course exports in one tidy folder. No login needed."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-dependencies = ["requests>=2.31,<3", "beautifulsoup4>=4.12,<5"]
+dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<9", "ruff>=0.6,<1"]
