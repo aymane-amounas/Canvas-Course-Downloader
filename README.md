@@ -76,8 +76,9 @@ To change it later, run `canvas-downloader folder /path/to/new/place`. To find y
 | macOS (Apple silicon), Python 3.14 | Tests, clean `uv` install and full workflow passed, on disks that do and do not ignore capitals |
 | macOS, Python 3.10 | Tests passed |
 | Linux (arm64 container), Python 3.10 and 3.13 | Tests, clean `uv` install and command line workflow passed. No desktop, so opening files and browsers is untested |
-| Windows | Not tested. The code handles its file name rules, but none of it has run there |
-| Intel Macs, x86_64 Linux | Not tested |
+| Windows (GitHub Actions), Python 3.10 and 3.13 | Tests passed. Not tried by hand: the install, the prompts and opening a course |
+| macOS and Linux (GitHub Actions) | Tests passed |
+| Intel Macs | Not tested |
 
 No system has been tested with an export from a real Canvas course.
 
